@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Validador de Fatalities — Scorpion (AFD)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="./assets/css/styles.css">
+</head>
+
+<body>
+  <header class="encabezado">
+    <div class="encabezado-izq">
+      <div class="insignia-afd">AFD</div>
+      <div class="titulos">
+        <h1>Validador de Fatalities — Scorpion (MK9)</h1>
+        <span class="subtitulo">Autómata Finito Determinista · Modelo Matricial 21×7</span>
+      </div>
+    </div>
+    <span class="etiqueta-curso">IL357 · CUCEI · UdeG · 2026-B</span>
+  </header>
+
+  <section class="barra-controles">
+    <div class="grupo-entrada">
+      <label for="entrada-cadena" class="etiqueta-campo">SECUENCIA:</label>
+      <input type="text" id="entrada-cadena" maxlength="20" placeholder="Ej. FDFY, DBFDY..." autocomplete="off"
+        spellcheck="false">
+      <button class="btn btn-primario" id="btn-ejecutar">▶ Ejecutar</button>
+      <button class="btn btn-secundario" id="btn-paso">→ Paso</button>
+      <span class="divisor"></span>
+      <button class="btn btn-fantasma" id="btn-reiniciar">↺ Reiniciar</button>
+      <div class="grupo-velocidad">
+        <label for="selector-velocidad">Velocidad:</label>
+        <select id="selector-velocidad">
+          <option value="750">Lenta</option>
+          <option value="380" selected>Normal</option>
+          <option value="140">Rápida</option>
+          <option value="35">Turbo</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grupo-atajos">
+      <div class="pad-virtual" aria-label="Controles de entrada">
+        <span class="etiqueta-mini">Controles:</span>
+        <button class="btn-tecla" data-simbolo="F" title="Adelante (F)">→ <span>F</span></button>
+        <button class="btn-tecla" data-simbolo="B" title="Atrás (B)">← <span>B</span></button>
+        <button class="btn-tecla" data-simbolo="D" title="Abajo (D)">↓ <span>D</span></button>
+        <button class="btn-tecla" data-simbolo="U" title="Arriba (U)">↑ <span>U</span></button>
+        <span class="divisor-mini"></span>
+        <button class="btn-tecla tecla-accion" data-simbolo="X" title="Botón X">X</button>
+        <button class="btn-tecla tecla-accion" data-simbolo="Y" title="Botón Y">Y</button>
+        <button class="btn-tecla tecla-accion" data-simbolo="A" title="Botón A">A</button>
+        <button class="btn-tecla tecla-borrar" id="btn-borrar-ultimo" title="Borrar último">⌫</button>
+      </div>
+
+      <div class="combos-rapidos" aria-label="Ejemplos rápidos">
+        <span class="etiqueta-mini">Fatalities:</span>
+        <button class="btn-combo" data-cadena="FDFY">Split Decision</button>
+        <button class="btn-combo" data-cadena="BFBA">Nether-Gate</button>
+        <button class="btn-combo" data-cadena="DUUY">Toasty!</button>
+        <button class="btn-combo" data-cadena="FUUX">Stage Fatality</button>
+        <button class="btn-combo" data-cadena="DBFDY">Babality</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="tira-comandos">
+    <div class="tira-caracteres" id="tira-caracteres">
+      <span class="tira-vacia">Ingresa una secuencia con el teclado o los botones superiores...</span>
+    </div>
+  </section>
+
+  <main class="contenido-principal">
+    <section class="panel-visualizador">
+      <div class="panel-cabecera">
+        <div class="pestanas">
+          <button class="pestana activa" id="tab-diagrama" data-vista="diagrama">Diagrama de Estados</button>
+          <button class="pestana" id="tab-matriz" data-vista="matriz">Matriz de Transiciones (21×7)</button>
+        </div>
+        <span class="ayuda-grafo" id="ayuda-visualizador">
+          Rueda: zoom · Arrastrar: mover · Clic: inspeccionar · Doble clic: ajustar
+        </span>
+      </div>
+
+      <div class="vista-panel activa" id="vista-diagrama">
+        <div class="contenedor-lienzo" id="contenedor-lienzo">
+          <canvas id="lienzo-grafo"></canvas>
+          <div class="controles-grafo">
+            <button class="btn-grafo" id="btn-acercar" title="Acercar">+</button>
+            <button class="btn-grafo" id="btn-alejar" title="Alejar">−</button>
+            <button class="btn-grafo" id="btn-ajustar" title="Ajustar vista">⊞</button>
+          </div>
+          <div class="info-nodo" id="info-nodo">
+            <div class="info-nodo-id" id="info-nodo-id"></div>
+            <div class="info-nodo-desc" id="info-nodo-desc"></div>
+            <div class="info-nodo-trans" id="info-nodo-trans"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="vista-panel" id="vista-matriz">
+        <div class="contenedor-matriz">
+          <table class="tabla-matriz" id="tabla-matriz"></table>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel-terminal">
+      <div class="panel-cabecera">
+        <span class="titulo-panel">Logs de ejecución</span>
+        <span class="insignia-alfabeto">Σ = {F, B, D, U, X, Y, A}</span>
+      </div>
+      <div class="cuerpo-terminal" id="terminal-logs"></div>
+    </aside>
+  </main>
+
+  <footer class="barra-inferior">
+    <div class="dato-estado">Estado: <span id="barra-estado">—</span></div>
+    <div class="dato-estado">Posición: <span id="barra-posicion">—</span></div>
+    <div class="dato-estado dato-descripcion">Descripción: <span id="barra-descripcion">—</span></div>
+    <div class="dato-estado">Resultado: <span id="barra-resultado">—</span></div>
+  </footer>
+
+  <script src="./assets/js/datosAfd.js"></script>
+  <script src="./assets/js/motorAfd.js"></script>
+  <script src="./assets/js/renderGrafo.js"></script>
+  <script src="./assets/js/controladorInterfaz.js"></script>
+</body>
+
+</html>
